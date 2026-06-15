@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/rand"
+	"encoding/base64"
 	"fmt"
 	"io"
 	"mime"
@@ -67,7 +69,13 @@ func (cfg *apiConfig) handlerUploadThumbnail(w http.ResponseWriter, r *http.Requ
 
 	ext := exts[0]
 
-	filename := videoID.String() + ext
+	randomBytes := make([]byte, 32)
+	if _, err = rand.Read(randomBytes); err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Could not generate filename", err)
+	}
+
+	filename := base64.RawURLEncoding.EncodeToString(randomBytes) + ext
+
 	assetPath := filepath.Join(cfg.assetsRoot, filename)
 
 	dst, err := os.Create(assetPath)
