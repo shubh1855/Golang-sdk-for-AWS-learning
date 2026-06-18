@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
@@ -101,6 +100,12 @@ func (cfg *apiConfig) handlerUploadVideo(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	aspectRatio, err := getVideoAspectRatio(tempfile.Name())
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't determine the aspect ratio", err)
+		return
+	}
+
 	randomBytes := make([]byte, 32)
 
 	_, err = rand.Read(randomBytes)
@@ -109,10 +114,27 @@ func (cfg *apiConfig) handlerUploadVideo(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	objectKey := hex.EncodeToString(randomBytes) + ".mp4"
+	filename := hex.EncodeToString(randomBytes) + ".mp4"
+
+	prefix := "other"
+
+	switch aspectRatio {
+	case "16:9":
+		prefix = "landscape"
+	case "9:16":
+		prefix = "portrait"
+	}
+
+	objectKey := prefix + "/" + filename
+
+	_, err = tempfile.Seek(0, io.SeekStart)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't rewind file", err)
+		return
+	}
 
 	_, err = cfg.s3Client.PutObject(
-		context.Background(),
+		r.Context(),
 		&s3.PutObjectInput{
 			Bucket:      &cfg.s3Bucket,
 			Key:         &objectKey,
