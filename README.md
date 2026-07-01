@@ -1,65 +1,60 @@
-# learn-file-storage-s3-golang-starter (Tubely)
+# Tubely Backend
 
-This repo contains the starter code for the Tubely application - the #1 tool for engagement bait - for the "Learn File Servers and CDNs with S3 and CloudFront" [course](https://www.boot.dev/courses/learn-file-servers-s3-cloudfront-golang) on [boot.dev](https://www.boot.dev)
+A backend for a simple video hosting platform built while completing the **Boot.dev File Storage & S3 in Go** course.
 
-## Quickstart
+This repository serves as a learning project where I explored file storage, media processing, and cloud services using Go and AWS.
 
-*This is to be used as a *reference\* in case you need it, you should follow the instructions in the course rather than trying to do everything here.
+## Topics Covered
 
-## 1. Install dependencies
+- Building REST APIs in Go
+- Handling multipart file uploads
+- Local file storage
+- Uploading objects to Amazon S3
+- Serving content through Amazon CloudFront
+- Working with AWS IAM permissions and policies
+- Validating file types using MIME types
+- Video processing with FFmpeg
+- Extracting video metadata with FFprobe
+- MP4 fast-start optimization
+- Cache-control and cache-busting strategies
+- Working with SQLite for metadata storage
+- Generating unique object keys and file names
 
-- [Go](https://golang.org/doc/install)
-- `go mod download` to download all dependencies
-- [FFMPEG](https://ffmpeg.org/download.html) - both `ffmpeg` and `ffprobe` are required to be in your `PATH`.
+## Technologies Used
 
-```bash
-# linux
-sudo apt update
-sudo apt install ffmpeg
+- Go
+- SQLite
+- Amazon S3
+- Amazon CloudFront
+- AWS IAM
+- FFmpeg / FFprobe
+- JWT Authentication
 
-# mac
-brew update
-brew install ffmpeg
+## Architecture
+
+```text
+Browser
+   │
+   ▼
+Go API
+   ├── SQLite (metadata)
+   ├── Local filesystem (thumbnails)
+   └── Amazon S3 (videos)
+            │
+            ▼
+      Amazon CloudFront
 ```
 
-- [SQLite 3](https://www.sqlite.org/download.html) only required for you to manually inspect the database.
+## Running Locally
 
 ```bash
-# linux
-sudo apt update
-sudo apt install sqlite3
+git clone https://github.com/<your-username>/tubely-backend.git
+cd tubely-backend
 
-# mac
-brew update
-brew install sqlite3
-```
-
-- [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
-
-## 2. Download sample images and videos
-
-```bash
-./samplesdownload.sh
-# samples/ dir will be created
-# with sample images and videos
-```
-
-## 3. Configure environment variables
-
-Copy the `.env.example` file to `.env` and fill in the values.
-
-```bash
-cp .env.example .env
-```
-
-You'll need to update values in the `.env` file to match your configuration, but _you won't need to do anything here until the course tells you to_.
-
-## 3. Run the server
-
-```bash
+go mod download
 go run .
 ```
 
-- You should see a new database file `tubely.db` created in the root directory.
-- You should see a new `assets` directory created in the root directory, this is where the images will be stored.
-- You should see a link in your console to open the local web page.
+## Course Information
+
+This project was completed as part of the **Boot.dev File Storage & S3 in Go** course. The code in this repository represents my implementation of the exercises and serves as a record of the concepts and technologies I learned throughout the course.
